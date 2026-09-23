@@ -4,7 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import {
   Search, MapPin, Clock, GraduationCap, ArrowRight, Menu, X,
   Compass, ExternalLink, CheckCircle2, ChevronLeft, ChevronDown,
-  Wifi, Users2, Flag, Sparkles, Globe2, FlaskConical, Briefcase, Palette, HeartPulse, Send as SendIcon
+  Wifi, Users2, Flag, Sparkles, Star, Globe2, FlaskConical, Briefcase, Palette, HeartPulse, Send as SendIcon
 } from "lucide-react";
 
 /* ============================================================================
@@ -255,6 +255,13 @@ const GlobalStyles = () => (
     .np-row > * { scroll-snap-align: start; flex-shrink: 0; }
     .np-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(266px, 1fr)); gap: 24px 20px; align-items: stretch; position: relative; z-index: 1; }
 
+    .np-marquee-wrap { overflow: hidden; position: relative; z-index: 1; padding-top: 18px; margin-top: -18px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+    .np-marquee-track { display: flex; gap: 20px; width: max-content; animation: npmarquee 60s linear infinite; }
+    .np-marquee-wrap:hover .np-marquee-track { animation-play-state: paused; }
+    .np-marquee-track .np-card-wrap { width: 266px; flex-shrink: 0; }
+    @keyframes npmarquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) { .np-marquee-track { animation: none; } }
+
     /* ---------- Opportunity card — sticker overlaps the top edge ---------- */
     .np-card-wrap { height: 356px; }
     .np-row .np-card-wrap { width: 266px; }
@@ -262,7 +269,11 @@ const GlobalStyles = () => (
     .np-card:hover { transform: translateY(-3px); border-color: var(--accent, var(--cobalt)); box-shadow: 0 1px 2px rgba(32,31,43,0.04), 0 14px 24px -16px rgba(32,31,43,0.2); }
     .np-card:hover .np-card-sticker { transform: rotate(-8deg) scale(1.06); }
     .np-card-sticker { position: absolute; top: -13px; left: 18px; z-index: 2; width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; transform: rotate(-6deg); box-shadow: 0 6px 12px rgba(32,31,43,0.18); transition: transform .18s ease; border: 2px solid var(--paper); }
-    .np-card-newstamp { position: absolute; top: -10px; right: 16px; z-index: 2; display: flex; align-items: center; gap: 4px; background: var(--magenta); color: #fff; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 9.5px; letter-spacing: 0.06em; padding: 5px 10px 5px 8px; border-radius: 4px 10px 10px 4px; transform: rotate(4deg); box-shadow: 0 6px 12px rgba(237,63,146,0.4); }
+    .np-card-badges { position: absolute; top: -10px; right: 16px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .np-card-newstamp { display: flex; align-items: center; gap: 4px; background: var(--paper); color: var(--ink); border: 1.5px solid var(--line); font-family: 'Manrope', sans-serif; font-weight: 700; font-size: 9.5px; letter-spacing: 0.06em; padding: 4px 9px 4px 7px; border-radius: 999px; box-shadow: 0 3px 8px rgba(32,31,43,0.1); }
+    .np-card-newstamp svg { color: var(--ink-soft); }
+    .np-card-newstamp.featured { border-color: var(--cobalt-light); }
+    .np-card-newstamp.featured svg { color: var(--cobalt-deep); }
     .np-card-body { position: relative; display: flex; flex-direction: column; height: 100%; padding: 30px 20px 18px; overflow: hidden; border-radius: 16px; }
     .np-card-typelabel { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 12px; display: block; }
     .np-card h4 { font-family: 'Newsreader', serif; font-size: 18px; line-height: 1.26; margin: 0 0 7px; font-weight: 600; color: var(--ink); letter-spacing: -0.005em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -500,7 +511,7 @@ function Nav({ view, setView, openAdd }) {
   return (
     <div className="np-nav">
       <div className="np-nav-inner">
-        <div className="np-logo np-display" onClick={() => go("home")}><Compass size={17} strokeWidth={2.4} /> NEXTPATH</div>
+        <div className="np-logo np-display" onClick={() => go("home")}><img src="/logo.png" alt="NextPath" style={{ height: 32, width: "auto" }} /></div>
         <div className="np-navlinks">
           <button className={`np-navlink ${view === "home" ? "active" : ""}`} onClick={() => go("home")}>Нүүр</button>
           <button className={`np-navlink ${view === "browse" ? "active" : ""}`} onClick={() => go("browse")}>Боломжууд</button>
@@ -522,7 +533,7 @@ function Nav({ view, setView, openAdd }) {
       {open && (
         <div className="np-mobilemenu" role="dialog" aria-modal="true">
           <div className="np-mobilemenu-top">
-            <div className="np-logo np-display"><Compass size={17} /> NEXTPATH</div>
+            <div className="np-logo np-display"><img src="/logo.png" alt="NextPath" style={{ height: 32, width: "auto" }} /></div>
             <button aria-label="Хаах" style={{ color: "var(--ink)" }} onClick={() => setOpen(false)}><X size={24} /></button>
           </div>
           <button className="np-mm-link" onClick={() => go("home")}>Нүүр</button>
@@ -550,7 +561,12 @@ function OpportunityCard({ opp, onClick }) {
       <div className="np-card" style={{ "--accent": `var(--${accent})` }}
         onClick={() => onClick(opp)}
         role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter") onClick(opp); }}>
-        {opp.isNew && <div className="np-card-newstamp"><Sparkles size={10} /> ШИНЭ</div>}
+        {(opp.featured || opp.isNew) && (
+          <div className="np-card-badges">
+            {opp.featured && <div className="np-card-newstamp featured"><Star size={10} /> ОНЦЛОХ</div>}
+            {opp.isNew && <div className="np-card-newstamp"><Sparkles size={10} /> ШИНЭ</div>}
+          </div>
+        )}
         <div className="np-card-sticker" style={{ background: `var(--${accent}-soft)` }}><Sticker color={`var(--${accent}-deep)`} /></div>
         <div className="np-card-body">
           <span className="np-card-typelabel" style={{ color: `var(--${accent}-deep)` }}>{opp.type}</span>
@@ -610,7 +626,7 @@ function Home({ opportunities, setView, openDetail, setCategoryFilter, setOrigin
     return () => el.removeEventListener("mousemove", onMove);
   }, [reducedMotion]);
 
-  const showcase = opportunities.filter(o => o.featured).slice(0, 4);
+  const showcase = opportunities.filter(o => o.featured);
   const soonCount = opportunities.filter(o => daysUntil(o.deadline) <= 30 && daysUntil(o.deadline) >= 0).length;
   const mnCount = opportunities.filter(o => o.origin === "mongolia").length;
   const intlCount = opportunities.filter(o => o.origin === "international").length;
@@ -636,7 +652,11 @@ const goExplore = (origin, category, field) => {
       <div className="np-section" style={{ position: "relative" }}>
         <BackgroundWorld items={SPARSE.showcase} />
         <SectionHead title="Онцлох боломжууд" sub="Энэ долоо хоногийн онцлох боломжуудтай танилцаарай." onSeeAll={() => setView("browse")} />
-        <div className="np-grid">{showcase.map(o => <OpportunityCard key={o.id} opp={o} onClick={openDetail} />)}</div>
+        <div className="np-marquee-wrap">
+          <div className="np-marquee-track">
+            {[...showcase, ...showcase].map((o, i) => <div className="np-card-wrap" key={o.id + "-" + i}><OpportunityCard opp={o} onClick={openDetail} /></div>)}
+          </div>
+        </div>
       </div>
 
       <div className="np-section" style={{ paddingTop: 0, position: "relative" }}>
@@ -1097,7 +1117,7 @@ export default function NextPathApp() {
       <footer className="np-footer">
         <BackgroundWorld items={SPARSE.footer} />
         <div>
-          <div className="np-logo np-display"><Compass size={17} /> NEXTPATH</div>
+          <div className="np-logo np-display"><img src="/logo.png" alt="NextPath" style={{ height: 32, width: "auto" }} /></div>
           <div className="desc">МОНГОЛ СУРАГЧДАД ЗОРИУЛСАН БОЛОМЖИЙН ГАЗРЫН ЗУРАГ</div>
         </div>
         <div className="np-footer-links">
