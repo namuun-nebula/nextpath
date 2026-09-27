@@ -796,7 +796,7 @@ function Browse({ opportunities, openDetail, initialCategory, initialOrigin, ini
   );
 }
 
-function Detail({ opp, back, opportunities }) {
+function Detail({ opp, back, opportunities, openDetail }) {
   if (!opp) return null;
   const days = daysUntil(opp.deadline);
   const related = opportunities.filter(o => o.id !== opp.id && o.type === opp.type).slice(0, 3);
@@ -850,7 +850,7 @@ function Detail({ opp, back, opportunities }) {
         {related.length > 0 && (
           <div style={{ marginTop: 6, marginBottom: 10 }}>
             <SectionHead title="Төстэй боломжууд" />
-            <div className="np-row">{related.map(r => <OpportunityCard key={r.id} opp={r} onClick={() => {}} />)}</div>
+            <div className="np-row">{related.map(r => <OpportunityCard key={r.id} opp={r} onClick={openDetail} />)}</div>
           </div>
         )}
 
@@ -1110,7 +1110,7 @@ export default function NextPathApp() {
       <main>
         {view === "home" && <Home opportunities={opportunities} setView={goView} openDetail={openDetail} setCategoryFilter={setCategoryFilter} setOriginFilter={setOriginFilter} setQueryFilter={setQueryFilter} setFieldFilter={setFieldFilter} />}
         {view === "browse" && <Browse opportunities={opportunities} openDetail={openDetail} initialCategory={categoryFilter} initialOrigin={originFilter} initialQuery={queryFilter} initialField={fieldFilter} back={() => goView("home")} />}
-        {view === "detail" && <Detail opportunities={opportunities} opp={selected} back={() => goView("browse")} />}
+        {view === "detail" && <Detail opportunities={opportunities} opp={selected} back={() => goView("browse")} openDetail={openDetail} />}
         {view === "about" && <About back={() => goView("home")} />}
         {view === "add" && <AddOpportunity initialTab={addTab} back={() => goView("home")} />}
       </main>
