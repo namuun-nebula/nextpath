@@ -1090,7 +1090,7 @@ export default function NextPathApp() {
           };
         });
 
-        if (mapped.length > 0) setOpportunities(mapped);
+        setOpportunities(mapped);
       } catch (error) {
         console.error("Failed to load opportunities:", error);
       }
