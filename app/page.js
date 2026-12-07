@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import HomeDesk from "./HomeDesk";
+import { BrowseDesk, AboutDesk, AddDesk, DetailDesk } from "./DeskPages";
 import {
   Search, MapPin, Clock, GraduationCap, ArrowRight, Menu, X,
   Compass, ExternalLink, CheckCircle2, ChevronLeft, ChevronDown,
@@ -132,16 +134,19 @@ const isStem = (o) => STEM_FIELDS.some(f => o.field.includes(f));
 /* ---------------- helpers ---------------- */
 
 function daysUntil(dateStr) {
+  if (!dateStr) return null;
   const d = new Date(dateStr);
-  const now = new Date();
-  return Math.ceil((d - now) / (1000 * 60 * 60 * 24));
+  if (Number.isNaN(d.getTime())) return null;
+  return Math.ceil((d - new Date()) / 86400000);
 }
 function formatDate(dateStr) {
+  if (!dateStr || Number.isNaN(new Date(dateStr).getTime())) return "Хугацаа тодорхойгүй";
   const d = new Date(dateStr);
   const months = ["1-р сар","2-р сар","3-р сар","4-р сар","5-р сар","6-р сар","7-р сар","8-р сар","9-р сар","10-р сар","11-р сар","12-р сар"];
   return `${d.getFullYear()} оны ${months[d.getMonth()]}ын ${d.getDate()}`;
 }
 function formatDateCompact(dateStr) {
+  if (!dateStr || Number.isNaN(new Date(dateStr).getTime())) return "Хугацаа тодорхойгүй";
   const d = new Date(dateStr);
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`;
 }
@@ -553,7 +558,7 @@ function Tag({ label, accent = "cobalt", filled = false, onClick }) {
 
 function OpportunityCard({ opp, onClick }) {
   const days = daysUntil(opp.deadline);
-  const soon = days <= 21 && days >= 0;
+  const soon = days !== null && days <= 21 && days >= 0;
   const accent = accentFor(opp.type);
   const Sticker = STICKERS[opp.type] || StickerMolecule;
   return (
@@ -578,7 +583,7 @@ function OpportunityCard({ opp, onClick }) {
               {opp.format}<span className="dot">·</span>{opp.cost}
               {opp.mongoliaEligible && <><span className="dot">·</span>{opp.origin === "mongolia" ? "Монгол" : "Олон улс"}</>}
             </div>
-            <div className={`deadline ${soon ? "soon" : ""}`}><Clock size={11} />БҮРТГЭЛ ДУУСАХ · {formatDateCompact(opp.deadline)}</div>
+            <div className={`deadline ${soon ? "soon" : ""}`}><Clock size={11} />БҮРТГЭЛ ДУУСАХ · {opp.deadlineDisplay || formatDateCompact(opp.deadline)}</div>
           </div>
         </div>
       </div>
@@ -627,7 +632,10 @@ function Home({ opportunities, setView, openDetail, setCategoryFilter, setOrigin
   }, [reducedMotion]);
 
   const showcase = opportunities.filter(o => o.featured);
-  const soonCount = opportunities.filter(o => daysUntil(o.deadline) <= 30 && daysUntil(o.deadline) >= 0).length;
+  const soonCount = opportunities.filter(o => {
+    const days = daysUntil(o.deadline);
+    return days !== null && days <= 30 && days >= 0;
+  }).length;
   const mnCount = opportunities.filter(o => o.origin === "mongolia").length;
   const intlCount = opportunities.filter(o => o.origin === "international").length;
 
@@ -743,7 +751,7 @@ function Browse({ opportunities, openDetail, initialCategory, initialOrigin, ini
     if (query && !(`${o.name} ${o.org} ${o.field} ${o.description}`.toLowerCase().includes(query.toLowerCase()))) return false;
     return true;
   });
-  if (soonFirst) filtered = [...filtered].sort((a, b) => daysUntil(a.deadline) - daysUntil(b.deadline));
+  if (soonFirst) filtered = [...filtered].sort((a, b) => (daysUntil(a.deadline) ?? Infinity) - (daysUntil(b.deadline) ?? Infinity));
 
   return (
     <div>
@@ -822,7 +830,7 @@ function Detail({ opp, back, opportunities, openDetail }) {
             <div className="np-qf-item"><div className="k">Хэлбэр</div><div className="v">{opp.format === "Онлайн" ? <Wifi size={13} /> : <MapPin size={13} />}{opp.format}</div></div>
             <div className="np-qf-item"><div className="k">Үнэ</div><div className="v">{opp.cost}</div></div>
             <div className="np-qf-item"><div className="k">Байршил</div><div className="v"><Flag size={13} />{opp.location}</div></div>
-            <div className="np-qf-item"><div className="k">Бүртгэл дуусах</div><div className="v" style={{ color: days <= 21 ? "var(--magenta-deep)" : "var(--ink)" }}><Clock size={13} />{formatDate(opp.deadline)}</div></div>
+            <div className="np-qf-item"><div className="k">Бүртгэл дуусах</div><div className="v" style={{ color: days <= 21 ? "var(--magenta-deep)" : "var(--ink)" }}><Clock size={13} />{opp.deadlineDisplay || formatDate(opp.deadline)}</div></div>
             {opp.programStart && <div className="np-qf-item"><div className="k">Хөтөлбөр эхлэх</div><div className="v"><Clock size={13} />{formatDate(opp.programStart)}</div></div>}
             {opp.programEnd && <div className="np-qf-item"><div className="k">Хөтөлбөр дуусах</div><div className="v"><Clock size={13} />{formatDate(opp.programEnd)}</div></div>}
             <div className="np-qf-item"><div className="k">Түвшин</div><div className="v"><Users2 size={13} />{opp.experienceLevel}</div></div>
@@ -1071,7 +1079,9 @@ export default function NextPathApp() {
             mongoliaEligible: fields["Mongolia Eligibility"] === "Тийм" || fields["Mongolia Eligibility"] === "Yes",
             origin: fields["Origin"] === "Олон улс" ? "international" : "mongolia",
             cost: fields["Cost/Funding"] || "",
-            deadline: fields["Deadline"] || "",
+            deadline: fields["Countdown date"] || "",
+            deadlineDisplay: fields["Deadline"] || "",
+            deadlineType: fields["Deadline type"] || "",
             experienceLevel: fields["Experience Level"] || "",
             whatYouDo: fields["What You'll Actually Do"] || "",
             requirements: fields["Requirements"] || "",
@@ -1108,11 +1118,11 @@ export default function NextPathApp() {
       <GlobalStyles />
       <Nav view={view} setView={goView} openAdd={openAdd} />
       <main>
-        {view === "home" && <Home opportunities={opportunities} setView={goView} openDetail={openDetail} setCategoryFilter={setCategoryFilter} setOriginFilter={setOriginFilter} setQueryFilter={setQueryFilter} setFieldFilter={setFieldFilter} />}
-        {view === "browse" && <Browse opportunities={opportunities} openDetail={openDetail} initialCategory={categoryFilter} initialOrigin={originFilter} initialQuery={queryFilter} initialField={fieldFilter} back={() => goView("home")} />}
-        {view === "detail" && <Detail opportunities={opportunities} opp={selected} back={() => goView("browse")} openDetail={openDetail} />}
-        {view === "about" && <About back={() => goView("home")} />}
-        {view === "add" && <AddOpportunity initialTab={addTab} back={() => goView("home")} />}
+        {view === "home" && <HomeDesk opportunities={opportunities} setView={goView} openDetail={openDetail} setCategoryFilter={setCategoryFilter} setOriginFilter={setOriginFilter} setQueryFilter={setQueryFilter} setFieldFilter={setFieldFilter} />}
+        {view === "browse" && <BrowseDesk setView={goView} opportunities={opportunities} openDetail={openDetail} initialCategory={categoryFilter} initialOrigin={originFilter} initialQuery={queryFilter} initialField={fieldFilter} back={() => goView("home")} />}
+        {view === "detail" && <DetailDesk setView={goView} openDetail={openDetail} opportunities={opportunities} opp={selected} back={() => goView("browse")} openDetail={openDetail} />}
+        {view === "about" && <AboutDesk setView={goView} />}
+        {view === "add" && <AddDesk setView={goView} initialTab={addTab} />}
       </main>
       <footer className="np-footer">
         <BackgroundWorld items={SPARSE.footer} />
