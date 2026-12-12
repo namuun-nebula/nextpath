@@ -107,6 +107,7 @@ body:has(.dp) .y2k-top,body:has(.dp) .np-footer{display:none !important}
 .np-root .dp select{max-width:230px;width:auto;text-overflow:ellipsis}
 .dp-r span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dp-r span:first-child{white-space:normal}
+.dp-pull{margin:26px 0 0;font:700 clamp(20px,2.4vw,30px)/1.3 Verdana,sans-serif;letter-spacing:-.02em}
 .dp-cb{background:#FF8A3D}
 @media (max-width:1100px){
   .dp-wrap{display:block;margin:18px auto 48px;padding:0 12px}
@@ -250,11 +251,11 @@ export function AboutDesk({ setView }) {
       <Win full title="Бидний тухай.txt">
         <div className="dp-body">
           <div className="dp-doc">
-            <div className="dp-eb">NextPath</div>
-            <h1>NextPath бол Монгол сурагчдад зориулсан боломжийн сан.</h1>
-            <p><span className="n">1</span>Тэтгэлэг, уралдаан, зуны хөтөлбөр, дадлага гэх мэт боломж маш олон байдаг ч мэдээлэл нь олон газар тархсан байдаг. Хэрэгтэй зүйлээ олох гэж хэдэн цаг зарцуулдаг, заримдаа бүртгэл нь дууссаны дараа л мэддэг.</p>
-            <p><span className="n">2</span>Тиймээс бид эдгээрийг нэг дор цуглуулсан. Боломж бүр дээр юу хийх, хэнд тохирох, хэзээ дуусахыг энгийн үгээр бичсэн бөгөөд өргөдлөө албан ёсны эх сурвалж дээр нь гаргана.</p>
-            <p><span className="n">3</span>Таны мэддэг боломж байвал бидэнд хэлээрэй.</p>
+            <div className="dp-eb">Бидний тухай</div>
+            <p style={{ marginTop: 0 }}>Бидний эргэн тойронд сурагчдад зориулсан олон боломж бий. Тэтгэлэг, уралдаан, зуны хөтөлбөр, дадлага гээд сурагч бүрийн сонирхол, зорилгод нийцэх зүйлс хаа нэгтээ зарлагдсаар байдаг. Гэвч тэдгээрийг олохын тулд олон эх сурвалж дамжиж, цаг хугацаа зарцуулах хэрэгтэй болдог. Зарим боломжийг бүртгэл нь дууссаны дараа л олж мэдэх нь ч бий.</p>
+            <p className="dp-pull">NextPath энэ бүхнийг арай хялбар болгохыг хүссэн юм.</p>
+            <p>Бид сурагчдад хэрэгтэй боломжуудыг нэг дор цуглуулж, тус бүрийн талаар юу хийх, хэнд зориулагдсан, хэзээ бүртгэл нь дуусах зэрэг мэдээллийг ойлгомжтой, энгийн байдлаар хүргэнэ. Харин дэлгэрэнгүй мэдээлэл болон өргөдөл гаргах үйл явц таныг тухайн боломжийн албан ёсны эх сурвалж руу хөтөлнө.</p>
+            <p>Бидний зорилго бол боломжийг зүгээр нэг жагсаах биш, харин сурагч бүрд өөрийн дараагийн алхмыг олоход нь туслах юм.</p>
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 14, marginTop: 18 }}>
             <button className="dp-btn" onClick={() => setView("browse")}>Боломжууд үзэх</button>

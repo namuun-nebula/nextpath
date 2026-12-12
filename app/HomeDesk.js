@@ -142,9 +142,9 @@ export default function HomeDesk({ opportunities, setView, openDetail, setCatego
 
         <Win x={0} y={28} w={820} z={2} cls="dk-w-main" title="Боломж хайх">
           <div className="dk-body">
-            <div className="dk-eb">Монгол сурагчдад зориулсан</div>
-            <div className="dk-h">Өөрт тохирох <span className="dk-mk">боломжоо</span> ол.</div>
-            <p className="dk-p">Судалгаа, тэтгэлэг, уралдаан, дадлага болон бусад боломжуудыг нэг дороос хайж олоорой.</p>
+            <div className="dk-eb">Монгол сурагчдад зориулав</div>
+            <div className="dk-h">Дараагийн <span className="dk-mk">боломж</span> чинь энд.</div>
+            <p className="dk-p">Монгол сурагчдад нээлттэй тэтгэлэг, судалгааны хөтөлбөр, уралдаан, дадлага болон бусад боломжийг нэг дороос. Шинэ боломжоо олж, дараагийн алхмаа эндээс эхлүүл.</p>
             <form className="dk-f" onSubmit={(e) => { e.preventDefault(); go(q); }}>
               <input className="dk-in" aria-label="Боломж хайх" placeholder="Нэр, байгууллага, чиглэлээр хайх" value={q} onChange={(e) => setQ(e.target.value)} />
               <button type="submit" className="dk-btn big">Хайх</button>
