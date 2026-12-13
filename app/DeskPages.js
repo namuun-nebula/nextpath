@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect, useMemo, useDeferredValue } from "react";
-import { DeskBar, BAR_CSS } from "./DeskBar";
+import { DeskBar, BAR_CSS, LeftIcons, RightIcons } from "./DeskBar";
 
 const CATS = ["Судалгаа", "Уралдаан", "Тэтгэлэг", "Дадлага", "Хичээл/Курс", "Сайн дурын ажил"];
 const days = (d) => Math.ceil((new Date(d) - new Date()) / 86400000);
@@ -70,7 +70,7 @@ body:has(.dp) .y2k-top,body:has(.dp) .np-footer{display:none !important}
 .dp-ok{display:flex;gap:16px;align-items:flex-start;padding:10px 4px}
 .dp-ex{flex:none;width:36px;height:36px;border:2px solid #000;background:#FF5A1F;display:flex;align-items:center;justify-content:center;font:900 22px Verdana,sans-serif}
 
-.dp-wrap{max-width:1360px;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:26px;margin:46px auto 60px;padding:0 20px}
+.dp-wrap{max-width:1600px;display:grid;grid-template-columns:112px minmax(0,1fr) 112px;gap:26px;margin:46px auto 60px;padding:0 20px}
 .dp-side-l{grid-column:1;grid-row:1}.dp-main{grid-column:2;grid-row:1}.dp-side-r{grid-column:3;grid-row:1}
 .dp-side{display:flex;flex-direction:column;gap:22px;align-items:center;padding-top:6px}
 .dp-i{width:100px;text-align:center;font-size:12.5px;line-height:1.3;background:none;border:0;padding:0}
@@ -103,6 +103,11 @@ body:has(.dp) .y2k-top,body:has(.dp) .np-footer{display:none !important}
 .dp-trust{font-size:12px;color:#444;margin-top:6px}
 .dp-lk{background:none;border:0;padding:0;font-size:12px;text-decoration:underline}
 @media (max-width:1100px){.dp-d2{grid-template-columns:1fr}}
+.dp-main{animation:dkin .22s ease-out}
+.np-root .dp select{max-width:230px;width:auto;text-overflow:ellipsis}
+.dp-r span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp-r span:first-child{white-space:normal}
+.dp-pull{margin:26px 0 0;font:700 clamp(20px,2.4vw,30px)/1.3 Verdana,sans-serif;letter-spacing:-.02em}
 .dp-cb{background:#FF8A3D}
 @media (max-width:1100px){
   .dp-wrap{display:block;margin:18px auto 48px;padding:0 12px}
@@ -126,8 +131,8 @@ function Shell({ setView, active, onCat, children }) {
       <style suppressHydrationWarning>{CSS}</style>
       <DeskBar active={active} setView={setView} />
       <div className="dp-wrap">
-        <div className="dp-side dp-side-l">{left.map(([ic, l, v]) => <button key={l} className={"dp-i" + (v === active ? " on" : "")} onClick={() => setView(v)}><Pixel name={ic} /><br /><span>{l}</span></button>)}</div>
-        <div className="dp-side dp-side-r">{SIDE_CATS.map((c) => <button key={c.label} className="dp-i" onClick={() => onCat(c.q)}><Pixel name={c.icon} /><br /><span>{c.label}</span></button>)}</div>
+        <div className="dp-side dp-side-l"><LeftIcons active={active} setView={setView} /></div>
+        <div className="dp-side dp-side-r"><RightIcons onCat={onCat} /></div>
         <div className="dp-main">{children}</div>
       </div>
     </div>
@@ -226,7 +231,7 @@ export function BrowseDesk({ opportunities, openDetail, setView, initialCategory
               const off = o.deadline && days(o.deadline) < 0;
               return (
                 <button key={o.id} className={"dp-r" + (off ? " off" : "")} onClick={() => openDetail(o)}>
-                  <span>{o.name}<small>{o.org}</small></span><span>{o.type}</span><span>{o.grade}</span><span>{o.format}</span><span>{o.cost}</span>
+                  <span>{o.name}<small>{o.org}</small></span><span title={o.type}>{o.type}</span><span title={o.grade}>{o.grade}</span><span title={o.format}>{o.format}</span><span title={o.cost}>{o.cost}</span>
                   <span>{!o.deadline ? "—" : off ? "дууссан" : fmt(o.deadline)}</span>
                 </button>
               );
@@ -246,11 +251,11 @@ export function AboutDesk({ setView }) {
       <Win full title="Бидний тухай.txt">
         <div className="dp-body">
           <div className="dp-doc">
-            <div className="dp-eb">NextPath</div>
-            <h1>NextPath бол Монгол сурагчдад зориулсан боломжийн сан.</h1>
-            <p><span className="n">1</span>Тэтгэлэг, уралдаан, зуны хөтөлбөр, дадлага гэх мэт боломж маш олон байдаг ч мэдээлэл нь олон газар тархсан байдаг. Хэрэгтэй зүйлээ олох гэж хэдэн цаг зарцуулдаг, заримдаа бүртгэл нь дууссаны дараа л мэддэг.</p>
-            <p><span className="n">2</span>Тиймээс бид эдгээрийг нэг дор цуглуулсан. Боломж бүр дээр юу хийх, хэнд тохирох, хэзээ дуусахыг энгийн үгээр бичсэн бөгөөд өргөдлөө албан ёсны эх сурвалж дээр нь гаргана.</p>
-            <p><span className="n">3</span>Таны мэддэг боломж байвал бидэнд хэлээрэй.</p>
+            <div className="dp-eb">Бидний тухай</div>
+            <p style={{ marginTop: 0 }}>Бидний эргэн тойронд сурагчдад зориулсан олон боломж бий. Тэтгэлэг, уралдаан, зуны хөтөлбөр, дадлага гээд сурагч бүрийн сонирхол, зорилгод нийцэх зүйлс хаа нэгтээ зарлагдсаар байдаг. Гэвч тэдгээрийг олохын тулд олон эх сурвалж дамжиж, цаг хугацаа зарцуулах хэрэгтэй болдог. Зарим боломжийг бүртгэл нь дууссаны дараа л олж мэдэх нь ч бий.</p>
+            <p className="dp-pull">NextPath энэ бүхнийг арай хялбар болгохыг хүссэн юм.</p>
+            <p>Бид сурагчдад хэрэгтэй боломжуудыг нэг дор цуглуулж, тус бүрийн талаар юу хийх, хэнд зориулагдсан, хэзээ бүртгэл нь дуусах зэрэг мэдээллийг ойлгомжтой, энгийн байдлаар хүргэнэ. Харин дэлгэрэнгүй мэдээлэл болон өргөдөл гаргах үйл явц таныг тухайн боломжийн албан ёсны эх сурвалж руу хөтөлнө.</p>
+            <p>Бидний зорилго бол боломжийг зүгээр нэг жагсаах биш, харин сурагч бүрд өөрийн дараагийн алхмыг олоход нь туслах юм.</p>
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 14, marginTop: 18 }}>
             <button className="dp-btn" onClick={() => setView("browse")}>Боломжууд үзэх</button>
