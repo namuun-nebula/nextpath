@@ -109,6 +109,9 @@ body:has(.dp) .y2k-top,body:has(.dp) .np-footer{display:none !important}
 .dp-r span:first-child{white-space:normal}
 .dp-pull{margin:26px 0 0;font:700 clamp(20px,2.4vw,30px)/1.3 Verdana,sans-serif;letter-spacing:-.02em}
 .dp-cb{background:#FF8A3D}
+.dp-x{display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;font:700 12px/1 Verdana,sans-serif;color:transparent}
+.dp-x:hover,.dp-x:focus-visible{color:#000;background:#fff}
+@media (max-width:1100px){.dp-x{width:22px;height:18px;top:1px;left:4px;font-size:14px;color:#000}}
 @media (max-width:1100px){
   .dp-wrap{display:block;margin:18px auto 48px;padding:0 12px}
   .dp-side-l{display:none}
@@ -138,8 +141,22 @@ function Shell({ setView, active, onCat, children }) {
     </div>
   );
 }
-function Win({ title, full, children }) {
-  return <div className={"dp-win" + (full ? " full" : "")}><div className="dp-tb"><span className="dp-cb" /><span className="dp-tt">{title}</span></div>{children}</div>;
+function Win({ title, full, onClose, children }) {
+  useEffect(() => {
+    if (!onClose) return;
+    const k = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [onClose]);
+  return (
+    <div className={"dp-win" + (full ? " full" : "")}>
+      <div className="dp-tb">
+        {onClose ? <button className="dp-cb dp-x" onClick={onClose} aria-label="Хаах" title="Хаах (Esc)">×</button> : <span className="dp-cb" />}
+        <span className="dp-tt">{title}</span>
+      </div>
+      {children}
+    </div>
+  );
 }
 
 const TOPICS = [
@@ -201,7 +218,7 @@ export function BrowseDesk({ opportunities, openDetail, setView, initialCategory
   const active = !!(query || topic || type || origin || format || cost || level || mnOnly || openOnly);
   return (
     <Shell setView={setView} active="browse" onCat={applyCat}>
-      <Win full title="Боломжууд">
+      <Win full title="Боломжууд" onClose={() => setView("home")}>
         <div className="dp-body">
           <div className="dp-row2">
             <input type="text" aria-label="Боломж хайх" placeholder="Нэр, байгууллага, чиглэлээр хайх" value={query} onChange={(e) => setQuery(e.target.value)} style={{ flex: 1, minWidth: 200 }} />
@@ -248,7 +265,7 @@ export function BrowseDesk({ opportunities, openDetail, setView, initialCategory
 export function AboutDesk({ setView }) {
   return (
     <Shell setView={setView} active="about" onCat={() => setView("browse")}>
-      <Win full title="Бидний тухай.txt">
+      <Win full title="Бидний тухай.txt" onClose={() => setView("home")}>
         <div className="dp-body">
           <div className="dp-doc">
             <div className="dp-eb">Бидний тухай</div>
@@ -277,7 +294,7 @@ export function AddDesk({ setView, initialTab }) {
   return (
     <Shell setView={setView} active="add" onCat={() => setView("browse")}>
       <div style={{ maxWidth: 680, margin: "0 auto" }}>
-        <Win title="Боломж нэмэх">
+        <Win title="Боломж нэмэх" onClose={() => setView("home")}>
           <div className="dp-body">
             <div className="dp-row2">
               <button className={"dp-tab" + (tab === "add" ? " on" : "")} onClick={() => { setTab("add"); setDone(false); }}>Боломж нэмэх</button>
@@ -330,7 +347,7 @@ export function DetailDesk({ opp, back, setView, openDetail, opportunities }) {
   const goBack = () => (back ? back() : setView("browse"));
   return (
     <Shell setView={setView} active="browse" onCat={() => setView("browse")}>
-      <Win full title="Дэлгэрэнгүй">
+      <Win full title="Дэлгэрэнгүй" onClose={goBack}>
         <div className="dp-body">
           <div className="dp-d2">
             <div>
